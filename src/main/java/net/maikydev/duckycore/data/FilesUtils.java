@@ -1,5 +1,7 @@
 package net.maikydev.duckycore.data;
 
+import net.maikydev.duckycore.data.json.objects.JsonObject;
+
 import java.io.*;
 import java.net.URL;
 import java.nio.file.Files;

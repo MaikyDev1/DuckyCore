@@ -8,13 +8,13 @@ import net.maikydev.duckycore.exception.JsonParserException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class JsonSerialization {
+public class JsonParser {
 
     private int pos = 0;
     private String s;
 
     protected static JsonEntity parse(String s) {
-        JsonSerialization engine = new JsonSerialization();
+        JsonParser engine = new JsonParser();
         engine.pos = 0;
         engine.s = s;
         if (s.charAt(0) == '[')
@@ -23,6 +23,9 @@ public class JsonSerialization {
     }
 
     private JsonObject parseObject () {
+        while (getCurrent() == ' ') {
+            pos ++;
+        }
         if (getCurrent() == '{')
             pos ++;
         JsonObject json = JsonObject.newJsonObject();
@@ -32,6 +35,9 @@ public class JsonSerialization {
         }
         while (pos < s.length() - 1) {
             String key = matchKey();
+            while (getCurrent() == ' ') {
+                pos ++;
+            }
             switch (getCurrent()) {
                 case '[':
                     json.addNewField(key, parseArray());
@@ -59,6 +65,9 @@ public class JsonSerialization {
     }
 
     private JsonArray parseArray () {
+        while (getCurrent() == ' ') {
+            pos ++;
+        }
         if (getCurrent() == '[')
             pos ++;
         JsonArray json = JsonArray.newJsonArray();
@@ -95,7 +104,7 @@ public class JsonSerialization {
 
 //    =========== BUILDER ========
 
-    private final Pattern KEY_PATTERN = Pattern.compile("\"([^\"]+)\":");
+    private final Pattern KEY_PATTERN = Pattern.compile("\\s*\"([^\"]+)\"\\s*:");
     private String matchKey() {
         Matcher matcher = KEY_PATTERN.matcher(s.substring(pos));
         if (!matcher.find())
@@ -113,6 +122,9 @@ public class JsonSerialization {
 
     private final Pattern STRING_PATTERN = Pattern.compile("\"(.*?[^\\\\])\"[,}\\]]");
     private String parseAnyString() {
+        while (getCurrent() == ' ') {
+            pos ++;
+        }
         Matcher matcher = STRING_PATTERN.matcher(s.substring(pos));
         if (!matcher.find())
             throw new JsonParserException("ARRRR... This json is not good!");
@@ -122,6 +134,9 @@ public class JsonSerialization {
 
     private final Pattern NON_STRING_OBJECTS = Pattern.compile("(true|false|null|-?\\d+\\.?\\d*)\\|");
     private Object parseAnyNoString() {
+        while (getCurrent() == ' ') {
+            pos ++;
+        }
         if (pos >= s.length() - 1)
             throw new JsonParserException("INVALID POSITION");
         // Here we are doing a small change, the first "," will be replaced with a different character, so the

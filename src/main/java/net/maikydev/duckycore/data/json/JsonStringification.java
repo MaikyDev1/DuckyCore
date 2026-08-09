@@ -4,7 +4,7 @@ import net.maikydev.duckycore.data.json.objects.JsonArray;
 import net.maikydev.duckycore.data.json.objects.JsonObject;
 import net.maikydev.duckycore.data.json.objects.JsonValue;
 
-public class JsonDeserialization {
+public class JsonStringification {
 
     /**
      * This function will return a String, a valid JSON object.
@@ -12,20 +12,20 @@ public class JsonDeserialization {
      * @param root Any JSON Object.
      * @return valid JSON string
      */
-    protected static String deserialize(JsonObject root) {
+    protected static String toString(JsonObject root) {
         if (root.getDownstream().isEmpty()) return "{}";
         StringBuilder json = new StringBuilder();
         json.append("{");
         for (JsonValue<String, Object> subJson : root.getDownstream()) {
             if (subJson.isArray()) {
                 json.append("\"").append(subJson.getKey()).append("\":")
-                        .append(deserialize(subJson.getArray()))
+                        .append(toString(subJson.getArray()))
                         .append(",");
                 continue;
             }
             if (subJson.isObject()) {
                 json.append("\"").append(subJson.getKey()).append("\":")
-                        .append(deserialize(subJson.getObject()))
+                        .append(toString(subJson.getObject()))
                         .append(",");
                 continue;
             }
@@ -44,18 +44,18 @@ public class JsonDeserialization {
      * @param root Any JSON Array.
      * @return valid JSON string
      */
-    protected static String deserialize(JsonArray root) {
+    protected static String toString(JsonArray root) {
         if (root.getObjects().isEmpty()) return "[]";
         StringBuilder json = new StringBuilder();
         json.append("[");
         for (JsonObject jo : root.getObjects()) {
             for (JsonValue<String, Object> jv : jo.getDownstream()) {
                 if (jv.isObject()) {
-                    json.append(deserialize(jv.getObject())).append(",");
+                    json.append(toString(jv.getObject())).append(",");
                     continue;
                 }
                 if (jv.isArray()) {
-                    json.append(deserialize(jv.getArray())).append(",");
+                    json.append(toString(jv.getArray())).append(",");
                     continue;
                 }
                 json.append(jv.getJsonString()).append(",");

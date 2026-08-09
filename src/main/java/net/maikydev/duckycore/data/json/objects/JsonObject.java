@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 @Setter
 public class JsonObject implements JsonEntity {
 
-    private ArrayList<JsonValue<String, Object>> downstream;
+    private ArrayList<JsonValue> downstream;
 
     @Deprecated
     public static JsonObject newJsonObject() {
@@ -31,24 +31,24 @@ public class JsonObject implements JsonEntity {
 
     @Deprecated
     public JsonObject addNewField(String key, Object object) {
-        downstream.add(new JsonValue<>(key, object));
+        downstream.add(new JsonValue(key, object));
         return this;
     }
 
     public JsonObject add(String key, Object object) {
         if (downstream == null) downstream = new ArrayList<>();
-        downstream.add(new JsonValue<>(key, object));
+        downstream.add(new JsonValue(key, object));
         return this;
     }
 
     public JsonArray addArray(String key) {
         JsonArray array = JsonArray.build();
-        downstream.add(new JsonValue<>(key, array));
+        downstream.add(new JsonValue(key, array));
         return array;
     }
 
     public JsonObject addObject(String key) {
-        downstream.add(new JsonValue<>(key, JsonObject.build()));
+        downstream.add(new JsonValue(key, JsonObject.build()));
         return this;
     }
 
@@ -57,7 +57,7 @@ public class JsonObject implements JsonEntity {
      * @param key You can use key.key.key ... to go recursive indide the JSON.
      * @return ! You must check the JsonValue manually! Use find[Type] methods.
      */
-    public JsonValue<String, Object> findKey(String key) {
+    public JsonValue findKey(String key) {
         if (downstream == null) return null;
         if (key == null) return downstream.stream().findFirst().get();
         int delim = key.indexOf('.');
@@ -65,7 +65,7 @@ public class JsonObject implements JsonEntity {
         String first = delim == -1 ? key : key.substring(0, delim);
         String rest = delim == -1 ? null : key.substring(delim + 1);
 
-        for (JsonValue<String, Object> a : downstream) {
+        for (JsonValue a : downstream) {
             if (a.getKey().equalsIgnoreCase(first)) {
                 if (rest == null) return a;
                 if (a.isObject()) return a.getObject().findKey(rest);
@@ -80,13 +80,13 @@ public class JsonObject implements JsonEntity {
      * @return Ths value if found or null.
      */
     public String findString(String key) {
-        JsonValue<String, Object> search = findKey(key);
+        JsonValue search = findKey(key);
         if (search != null) return search.getString();
         return null;
     }
 
     public Boolean findBoolean(String key) {
-        JsonValue<String, Object> search = findKey(key);
+        JsonValue search = findKey(key);
         if (search != null) return search.getBoolean();
         return null;
     }
@@ -97,7 +97,7 @@ public class JsonObject implements JsonEntity {
      * @return Ths value if found or null.
      */
     public Integer findInteger(String key) {
-        JsonValue<String, Object> search = findKey(key);
+        JsonValue search = findKey(key);
         if (search != null) return search.getInteger();
         return null;
     }
@@ -108,7 +108,7 @@ public class JsonObject implements JsonEntity {
      * @return Ths value if found or null.
      */
     public Double findDouble(String key) {
-        JsonValue<String, Object> search = findKey(key);
+        JsonValue search = findKey(key);
         if (search != null) return search.getDouble();
         return null;
     }
@@ -119,7 +119,7 @@ public class JsonObject implements JsonEntity {
      * @return Ths value if found or null.
      */
     public JsonObject findObject(String key) {
-        JsonValue<String, Object> search = findKey(key);
+        JsonValue search = findKey(key);
         if (search != null) return search.getObject();
         return null;
     }
@@ -130,7 +130,7 @@ public class JsonObject implements JsonEntity {
      * @return Ths value if found or null.
      */
     public JsonArray findArray(String key) {
-        JsonValue<String, Object> search = findKey(key);
+        JsonValue search = findKey(key);
         if (search != null) return search.getArray();
         return null;
     }

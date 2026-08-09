@@ -3,7 +3,7 @@ package net.maikydev.duckycore.data.json.objects;
 import lombok.Getter;
 
 @Getter
-public class JsonValue<String, Object> {
+public class JsonValue {
     private final String key;
     private final Object value;
 
@@ -40,9 +40,9 @@ public class JsonValue<String, Object> {
         return null;
     }
 
-    public java.lang.String getString() {
-        if (value.getClass().equals(java.lang.String.class))
-            return java.lang.String.valueOf(value);
+    public String getString() {
+        if (value instanceof String)
+            return String.valueOf(value);
         return null;
     }
 
@@ -52,7 +52,7 @@ public class JsonValue<String, Object> {
         return null;
     }
 
-    public java.lang.String getJsonString() {
+    public String getJsonString() {
         if (value == null)
             return "null";
         if (getBoolean() != null)

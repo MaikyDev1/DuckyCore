@@ -16,7 +16,7 @@ public class JsonStringification {
         if (root.getDownstream().isEmpty()) return "{}";
         StringBuilder json = new StringBuilder();
         json.append("{");
-        for (JsonValue<String, Object> subJson : root.getDownstream()) {
+        for (JsonValue subJson : root.getDownstream()) {
             if (subJson.isArray()) {
                 json.append("\"").append(subJson.getKey()).append("\":")
                         .append(toString(subJson.getArray()))
@@ -49,7 +49,7 @@ public class JsonStringification {
         StringBuilder json = new StringBuilder();
         json.append("[");
         for (JsonObject jo : root.getObjects()) {
-            for (JsonValue<String, Object> jv : jo.getDownstream()) {
+            for (JsonValue jv : jo.getDownstream()) {
                 if (jv.isObject()) {
                     json.append(toString(jv.getObject())).append(",");
                     continue;

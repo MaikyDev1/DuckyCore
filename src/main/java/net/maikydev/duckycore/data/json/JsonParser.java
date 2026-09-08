@@ -127,7 +127,7 @@ public class JsonParser {
         }
         Matcher matcher = STRING_PATTERN.matcher(s.substring(pos));
         if (!matcher.find())
-            throw new JsonParserException("ARRRR... This json is not good!");
+            throw new JsonParserException("Json parser failed!");
         pos += matcher.group().length() - 1;
         return matcher.group(1);
     }
@@ -143,7 +143,7 @@ public class JsonParser {
         // mather will not go intended value, I am not using split because of the overhead.
         Matcher matcher = NON_STRING_OBJECTS.matcher(s.substring(pos).replaceFirst("[,}\\]]", "|"));
         if (!matcher.find())
-            throw new JsonParserException("ARRRR... This json is not good!");
+            throw new JsonParserException("Json parser failed!");
         pos += matcher.group().length() - 1;
         switch (matcher.group(1)) {
             case "true":
@@ -153,14 +153,19 @@ public class JsonParser {
             case "null":
                 return null;
             default:
+                String value = matcher.group(1);
                 try {
-                    double d = Double.parseDouble(matcher.group(1));
-                    if (d % 1 == 0) {
-                        return (int) d;
+                    long n = Long.parseLong(value);
+                    return n >= Integer.MIN_VALUE && n <= Integer.MAX_VALUE
+                            ? (int) n
+                            : n;
+                } catch (NumberFormatException ignored) {
+                    try {
+                        return Double.parseDouble(value);
+                    } catch (NumberFormatException ignored2) {
+                        return value;
                     }
-                    return d;
-                } catch (Exception ignored) {}
-                return matcher.group(1);
+                }
         }
     }
 

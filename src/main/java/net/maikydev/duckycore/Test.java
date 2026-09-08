@@ -7,15 +7,13 @@ import net.maikydev.duckycore.data.json.objects.JsonObject;
 public class Test {
 
     public static void main(String[] args) {
-        String json = "    {     \"numbers\"    : {\"zero\":  0,\"a\": -123}}";
-        JsonObject test = DuckyJson.toJsonObject(json);
-        JsonObject a = JsonObject.build().add("test", 17L).add("array",
-                JsonArray.build().add(1,2,3,4,5,6,7,8,9,12,123123,4,-123123,-1233)
-                );
-        System.out.println(a.findArray("array"));
-        for (String array : a.findArray("array").stringList()) {
-            System.out.println(array);
-        }
+        String json = "{\"id\":123,\"bigId\":1234567890123,\"price\":19.99,\"active\":true,\"deleted\":false,\"name\":\"John\",\"empty\":null,\"tags\":[\"java\",\"json\"],\"address\":{\"city\":\"Bucharest\",\"zip\":12345}}";
+        JsonObject object = DuckyJson.toJsonObject(json);
+        JsonObject object = JsonObject.build().add("id", 123)
+                .add("test", JsonObject.build().add("inside_test", true))
+                .add("array", JsonArray.build().add("dog", "cat"));
+        object.addArray("array").add(1,2,3,4);
+        System.out.println(object.toString());
     }
 
 }

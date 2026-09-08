@@ -118,6 +118,17 @@ public class JsonObject implements JsonEntity {
      * @param key You can use key.key.key ... to go recursive indide the JSON.
      * @return Ths value if found or null.
      */
+    public Long findLong(String key) {
+        JsonValue search = findKey(key);
+        if (search != null) return search.getLong();
+        return null;
+    }
+
+    /**
+     * It will search for a key inside the object and recursively go downstream
+     * @param key You can use key.key.key ... to go recursive indide the JSON.
+     * @return Ths value if found or null.
+     */
     public JsonObject findObject(String key) {
         JsonValue search = findKey(key);
         if (search != null) return search.getObject();

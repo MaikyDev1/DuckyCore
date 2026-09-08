@@ -20,12 +20,38 @@ public class JsonValue {
         return (value instanceof JsonObject);
     }
 
+    public boolean isDouble() {
+        return value instanceof Double;
+    }
+
+    public boolean isInteger() {
+        return value instanceof Integer;
+    }
+
+    public boolean isLong() {
+        return value instanceof Long;
+    }
+
+    public boolean isString() {
+        return value instanceof String;
+    }
+
+    public boolean isBoolean() {
+        return value instanceof Boolean;
+    }
+
     public JsonArray getArray() {
         return isArray() ? (JsonArray) value : null;
     }
 
     public JsonObject getObject() {
         return isObject() ? (JsonObject) value : null;
+    }
+
+    public Long getLong() {
+        if (value instanceof Long)
+            return (Long) value;
+        return null;
     }
 
     public Double getDouble() {
@@ -55,13 +81,15 @@ public class JsonValue {
     public String getJsonString() {
         if (value == null)
             return "null";
-        if (getBoolean() != null)
-            return getBoolean().toString();
-        if (getDouble() != null)
+        if (isLong())
+            return String.valueOf(value);
+        if (isBoolean())
+            return String.valueOf(value);
+        if (isDouble())
             return getDouble().toString();
-        if (getInteger() != null)
+        if (isInteger())
             return getInteger().toString();
-        if (getString() != null)
+        if (isString())
             return "\"" + getString() + "\"";
         return "";
     }

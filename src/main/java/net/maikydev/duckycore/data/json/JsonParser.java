@@ -104,14 +104,29 @@ public class JsonParser {
 
 //    =========== BUILDER ========
 
-    private final Pattern KEY_PATTERN = Pattern.compile("\\s*\"([^\"]+)\"\\s*:");
     private String matchKey() {
-        Matcher matcher = KEY_PATTERN.matcher(s.substring(pos));
-        if (!matcher.find())
-            throw new JsonParserException("Wrong Key!");
-
-        pos += matcher.group().length();
-        return matcher.group(1);
+        int start = -1;
+        int end = -1;
+        int current = pos;
+        char at;
+        while (true) {
+            at = s.charAt(current);
+            if (at == ':') {
+                break;
+            }
+            if (at == '"') {
+                current += 1;
+                if (start == -1) {
+                    start = current;
+                } else if (end == -1) {
+                    end = current - 1;
+                }
+                continue;
+            }
+            current += 1;
+        }
+        pos = current + 1;
+        return s.substring(start, end);
     }
 
     private char getCurrent() {
@@ -120,53 +135,134 @@ public class JsonParser {
         return s.charAt(pos);
     }
 
-    private final Pattern STRING_PATTERN = Pattern.compile("\"(.*?[^\\\\])\"[,}\\]]");
     private String parseAnyString() {
-        while (getCurrent() == ' ') {
-            pos ++;
+        int start = -1;
+        int end = -1;
+        int current = pos;
+        char at;
+        while (true) {
+            at = s.charAt(current);
+            if (at == '}' || at == ']' || at == ',') {
+                break;
+            }
+            if (at == '"') {
+                current += 1;
+                if (start == -1) {
+                    start = current;
+                } else if (s.charAt(current - 2) != '\\' && end == -1) {
+                    end = current - 1;
+                }
+                continue;
+            }
+            current += 1;
         }
-        Matcher matcher = STRING_PATTERN.matcher(s.substring(pos));
-        if (!matcher.find())
-            throw new JsonParserException("Json parser failed!");
-        pos += matcher.group().length() - 1;
-        return matcher.group(1);
+        pos = current;
+        return s.substring(start, end);
     }
 
-    private final Pattern NON_STRING_OBJECTS = Pattern.compile("(true|false|null|-?\\d+\\.?\\d*)\\|");
     private Object parseAnyNoString() {
-        while (getCurrent() == ' ') {
-            pos ++;
+        while (pos < s.length() && isWhitespace(s.charAt(pos))) {
+            pos++;
         }
-        if (pos >= s.length() - 1)
+
+        if (pos >= s.length()) {
             throw new JsonParserException("INVALID POSITION");
-        // Here we are doing a small change, the first "," will be replaced with a different character, so the
-        // mather will not go intended value, I am not using split because of the overhead.
-        Matcher matcher = NON_STRING_OBJECTS.matcher(s.substring(pos).replaceFirst("[,}\\]]", "|"));
-        if (!matcher.find())
-            throw new JsonParserException("Json parser failed!");
-        pos += matcher.group().length() - 1;
-        switch (matcher.group(1)) {
-            case "true":
+        }
+
+        int start = pos;
+        int length = s.length();
+
+        while (pos < length) {
+            char c = s.charAt(pos);
+
+            if (c == ',' || c == ']' || c == '}' || isWhitespace(c)) {
+                break;
+            }
+
+            pos++;
+        }
+
+        int end = pos;
+        int size = end - start;
+
+        if (size == 0) {
+            throw new JsonParserException("INVALID VALUE");
+        }
+
+        // Literals
+        if (size == 4) {
+            if (s.startsWith("true", start))
                 return true;
-            case "false":
-                return false;
-            case "null":
+
+            if (s.startsWith("null", start))
                 return null;
-            default:
-                String value = matcher.group(1);
-                try {
-                    long n = Long.parseLong(value);
-                    return n >= Integer.MIN_VALUE && n <= Integer.MAX_VALUE
-                            ? (int) n
-                            : n;
-                } catch (NumberFormatException ignored) {
-                    try {
-                        return Double.parseDouble(value);
-                    } catch (NumberFormatException ignored2) {
-                        return value;
-                    }
-                }
+        }
+
+        if (size == 5 && s.startsWith("false", start))
+            return false;
+
+        // Detect floating point
+        boolean floating = false;
+
+        for (int i = start; i < end; i++) {
+            char c = s.charAt(i);
+
+            if (c == '.' || c == 'e' || c == 'E') {
+                floating = true;
+                break;
+            }
+        }
+
+        if (floating) {
+            return Double.parseDouble(s.substring(start, end));
+        }
+
+        // Integer parsing
+        try {
+            long n = parseLong(s, start, end);
+
+            return n >= Integer.MIN_VALUE && n <= Integer.MAX_VALUE
+                    ? (int) n
+                    : n;
+        } catch (NumberFormatException ignored) {
+            return s.substring(start, end);
         }
     }
+
+    private static boolean isWhitespace(char c) {
+        return c == ' ' || c == '\n' || c == '\r' || c == '\t';
+    }
+
+    private static long parseLong(String s, int start, int end) {
+        long result = 0;
+        boolean negative = s.charAt(start) == '-';
+
+        if (negative) {
+            start++;
+        }
+
+        if (start == end) {
+            throw new NumberFormatException();
+        }
+
+        while (start < end) {
+            char c = s.charAt(start++);
+
+            if (c < '0' || c > '9') {
+                throw new NumberFormatException();
+            }
+
+            int digit = c - '0';
+
+            if (result < (Long.MIN_VALUE + digit) / 10) {
+                throw new NumberFormatException();
+            }
+
+            result = result * 10 - digit;
+        }
+
+        return negative ? result : -result;
+    }
+
 
 }

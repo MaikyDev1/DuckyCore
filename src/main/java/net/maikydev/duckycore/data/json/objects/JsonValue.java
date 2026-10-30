@@ -1,6 +1,7 @@
 package net.maikydev.duckycore.data.json.objects;
 
 import lombok.Getter;
+import net.maikydev.duckycore.data.json.DuckyJson;
 
 @Getter
 public class JsonValue {
@@ -18,6 +19,20 @@ public class JsonValue {
 
     public boolean isObject() {
         return (value instanceof JsonObject);
+    }
+
+    public boolean isJavaObject() {
+        if (value == null)
+            return false;
+
+        Class<?> clazz = value.getClass();
+
+        return !clazz.isPrimitive()
+                && !clazz.isArray()
+                && !clazz.isEnum()
+                && !clazz.getName().startsWith("java.")
+                && !clazz.getName().startsWith("javax.")
+                && !clazz.getName().startsWith("net.maikydev.duckycore.data.json.");
     }
 
     public boolean isDouble() {
@@ -40,6 +55,14 @@ public class JsonValue {
         return value instanceof Boolean;
     }
 
+    public boolean isFloat() {
+        return value instanceof Float;
+    }
+
+    public Float getFloat() {
+        return value instanceof Float ? (Float) value : null;
+    }
+
     public JsonArray getArray() {
         return isArray() ? (JsonArray) value : null;
     }
@@ -48,9 +71,14 @@ public class JsonValue {
         return isObject() ? (JsonObject) value : null;
     }
 
+    public Object getJavaObject() {
+        return value;
+    }
+
     public Long getLong() {
-        if (value instanceof Long)
-            return (Long) value;
+        if (value instanceof Number)
+            return ((Number) value).longValue();
+
         return null;
     }
 
@@ -68,7 +96,7 @@ public class JsonValue {
 
     public String getString() {
         if (value instanceof String)
-            return String.valueOf(value);
+            return value.toString();
         return null;
     }
 
@@ -87,11 +115,18 @@ public class JsonValue {
             return String.valueOf(value);
         if (isDouble())
             return getDouble().toString();
+        if (isFloat())
+            return getFloat().toString();
         if (isInteger())
             return getInteger().toString();
         if (isString())
             return "\"" + getString() + "\"";
-        return "";
+        if (isJavaObject()) {
+            JsonObject object = DuckyJson.toJsonObject(value);
+            if (object != null)
+                return object.toString();
+        }
+        return "null";
     }
 
 }

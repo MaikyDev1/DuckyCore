@@ -23,6 +23,8 @@ public class JsonObject implements JsonEntity {
         return jo;
     }
 
+    private JsonObject () {}
+
     public static JsonObject build() {
         JsonObject jo = new JsonObject();
         jo.downstream = new ArrayList<>();
@@ -189,6 +191,7 @@ public class JsonObject implements JsonEntity {
 
     @Override
     public String toString() {
+        if (downstream == null) return null;
         return DuckyJson.asString(this);
     }
 

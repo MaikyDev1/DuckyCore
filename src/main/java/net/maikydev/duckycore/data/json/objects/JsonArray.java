@@ -40,7 +40,7 @@ public class JsonArray implements JsonEntity {
         return this;
     }
 
-    public JsonArray addCollection(Collection<Object> collection) {
+    public JsonArray addCollection(Collection<?> collection) {
         for (Object o : collection) {
             objects.add(JsonObject.build().addNewField(null, o));
         }

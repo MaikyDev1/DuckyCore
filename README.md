@@ -1,5 +1,5 @@
 # DuckyCore
-A library used mainly in DuckySoftware products. Its build to be light and simple.
+A library used mainly in DuckySoftware products. Its build to be light, fast and simple.
 
 You can get it using JitPack
 
@@ -12,18 +12,79 @@ You can get it using JitPack
 
 DuckyJson engine is a light implementation of a JSON parser and builder.
 
-#### Known issues/Missing features
-- [ ] JSON parser is not supporting new-lines yet
-- [ ] JSON string to OBJECT is not yet implemented
-- [ ] Object to JSON String is not yet implemented
-- [ ] Bad error handling
-
-### String to JSON
+### String to JSON Object
 
 ```java
-String json = "{\"id\":123,\"bigId\":1234567890123,\"price\":19.99,\"active\":true,\"deleted\":false,\"name\":\"John\",\"empty\":null,\"tags\":[\"java\",\"json\"],\"address\":{\"city\":\"Bucharest\",\"zip\":12345}}";
+import net.maikydev.duckycore.data.json.DuckyJson;
+import net.maikydev.duckycore.data.json.objects.JsonObject;
+
+String json = "{\"id\":123,\"long\":1234567890123,\"price\":19.99,\"active\":true,\"deleted\":false,\"name\":\"John\",\"empty\":null,\"tags\":[\"java\",\"json\"],\"address\":{\"city\":\"Focsani\",\"zip\":12345}}";
 JsonObject object = DuckyJson.toJsonObject(json);
 ```
+
+### String to JSON Array
+
+```java
+import net.maikydev.duckycore.data.json.DuckyJson;
+import net.maikydev.duckycore.data.json.objects.JsonArray;
+
+String json = "[\"Romania\", \"Greece\", \"Italy\"]";
+JsonArray array = DuckyJson.toJsonArray();
+```
+
+### *(NEW)* Object to JSON String
+
+```java
+import net.maikydev.duckycore.data.json.annotations.JsonParameter;
+
+public class Location {
+    @IgnoreParameter
+    private boolean validated;
+    private String name;
+    private String city;
+    @JsonParameter("country_name")
+    private String country;
+
+    // Constructor
+}
+```
+
+```java
+import net.maikydev.duckycore.data.json.DuckyJson;
+import net.maikydev.duckycore.data.json.objects.JsonObject;
+Location location = new Location("My Location", "Focsani", "Romania");
+JsonObject object = DuckyJson.toJsonObject(location);
+// Object: {"name": "My Location", "city": "Focsani", "country_name": "Romania"}
+```
+> We are caching objects class as metadata to reduce the numbers of repeated
+> class inspection.
+
+### *(NEW)* Object from Json
+
+```java
+import net.maikydev.duckycore.data.json.annotations.JsonParameter;
+
+public class Location {
+    @IgnoreParameter
+    private boolean validated;
+    private String name;
+    private String city;
+    @JsonParameter("country_name")
+    private String country;
+
+    // Constructor
+}
+```
+```java
+import net.maikydev.duckycore.data.json.DuckyJson;
+import net.maikydev.duckycore.data.json.objects.JsonObject;
+
+JsonObject json = JsonObject.build().add("name", "My nice home")
+        .add("city", "Focsani").add("country_name", "Romania");
+Location location = DuckyJson.fromJsonToObject(json, Location.class);
+```
+> We are caching objects class as metadata to reduce the numbers of repeated
+> class inspection.
 
 ### Create a JSON object
 

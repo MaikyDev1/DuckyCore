@@ -86,6 +86,9 @@ public class JsonParser {
                 case '"':
                     json.addValues(parseAnyString());
                     break;
+                case ' ':
+                    pos++;
+                    break;
                 default:
                     json.addValues(parseAnyNoString());
                     break;

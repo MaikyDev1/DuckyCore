@@ -76,21 +76,23 @@ public class JsonValue {
     }
 
     public Long getLong() {
-        if (value instanceof Number)
+        if (value instanceof Number) {
             return ((Number) value).longValue();
-
+        }
         return null;
     }
 
     public Double getDouble() {
-        if (value instanceof Double)
-            return (Double) value;
+        if (value instanceof Number) {
+            return ((Number) value).doubleValue();
+        }
         return null;
     }
 
     public Integer getInteger() {
-        if (value instanceof Integer)
-            return (Integer) value;
+        if (value instanceof Number) {
+            return ((Number) value).intValue();
+        }
         return null;
     }
 

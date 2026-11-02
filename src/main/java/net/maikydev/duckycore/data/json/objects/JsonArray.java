@@ -121,6 +121,10 @@ public class JsonArray implements JsonEntity {
         return objects.stream().map(o -> o.findBoolean(null)).collect(Collectors.toList());
     }
 
+    public int size() {
+        return objects.size();
+    }
+
     public String stringify() {
         return DuckyJson.asString(this);
     }

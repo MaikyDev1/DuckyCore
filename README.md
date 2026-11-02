@@ -52,6 +52,7 @@ public class Location {
 ```java
 import net.maikydev.duckycore.data.json.DuckyJson;
 import net.maikydev.duckycore.data.json.objects.JsonObject;
+
 Location location = new Location("My Location", "Focsani", "Romania");
 JsonObject object = DuckyJson.toJsonObject(location);
 // Object: {"name": "My Location", "city": "Focsani", "country_name": "Romania"}
@@ -100,7 +101,6 @@ JsonObject insideObject = object.addObject("example").add("empty", null);
 
 ### JSON Object to string
 ```java
-// Example of chaining the objects
 JsonObject object = ...;
 System.out.println(object.toString());
 System.out.println(object);
@@ -119,4 +119,16 @@ String email = object.findString("test.email");
 JsonObject jo = object.findObject("test");
 ```
 
+### Finding methods
+```java
+object.findString(String key);
+object.findBoolean(String key);
+object.findInteger(String key);
+object.findDouble(String key);
+object.findLong(String key);
+object.findObject(String key);
+object.findArray(String key);
+object.findKey(String key); // It will return the JsonValue object
+```
+If the key was not found it will return *null*
 ## YAML _(Documentation is WIP)_

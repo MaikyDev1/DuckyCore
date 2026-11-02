@@ -1,9 +1,11 @@
 import lombok.Getter;
+import lombok.Setter;
 import net.maikydev.duckycore.data.json.annotations.IgnoreParameter;
 import net.maikydev.duckycore.data.json.annotations.JsonParameter;
 
+@Setter
 @Getter
-public class ParseMe2 {
+public class TestObject {
 
     private int testInt;
     private float testFloat;
@@ -18,6 +20,7 @@ public class ParseMe2 {
 
     @IgnoreParameter
     private String ignored = "unchanged";
+
 
 
     @Override

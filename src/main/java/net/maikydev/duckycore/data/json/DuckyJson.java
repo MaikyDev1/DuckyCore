@@ -54,8 +54,8 @@ public class DuckyJson {
         }
     }
 
-    public static JsonArray toJsonArray(String list) {
-        return (JsonArray) JsonParser.parse(list);
+    public static JsonArray toJsonArray(String string) {
+        return (JsonArray) JsonParser.parse(string);
     }
 
     /**

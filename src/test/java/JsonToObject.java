@@ -17,7 +17,7 @@ public class JsonToObject {
         json.add("test_boolean", true);
         json.add("test_string", "HAI DE AICI");
 
-        ParseMe2 result = DuckyJson.fromJsonToObject(json, ParseMe2.class);
+        TestObject result = DuckyJson.fromJsonToObject(json, TestObject.class);
         assertNotNull(result);
         assertEquals(123, result.getTestInt());
         assertEquals(999999L, result.getTestLong());
@@ -30,7 +30,7 @@ public class JsonToObject {
         JsonObject json = JsonObject.build();
         json.add("test_int", null);
 
-        ParseMe2 result = DuckyJson.fromJsonToObject(json, ParseMe2.class);
+        TestObject result = DuckyJson.fromJsonToObject(json, TestObject.class);
 
         assertEquals(0, result.getTestInt());
     }
@@ -40,7 +40,7 @@ public class JsonToObject {
         JsonObject json = JsonObject.build();
         json.add("test_string", "Custom name");
 
-        ParseMe2 result = DuckyJson.fromJsonToObject(json, ParseMe2.class);
+        TestObject result = DuckyJson.fromJsonToObject(json, TestObject.class);
 
         assertEquals("Custom name", result.getString());
     }
@@ -50,7 +50,7 @@ public class JsonToObject {
         JsonObject json = JsonObject.build();
         json.add("ignored", "modified");
 
-        ParseMe2 result = DuckyJson.fromJsonToObject(json, ParseMe2.class);
+        TestObject result = DuckyJson.fromJsonToObject(json, TestObject.class);
 
         assertEquals("unchanged", result.getIgnored());
     }

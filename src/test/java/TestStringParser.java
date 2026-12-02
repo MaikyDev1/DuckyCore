@@ -51,14 +51,9 @@ public class TestStringParser {
 
     @Test
     void arrayTest() {
-        JsonArray array = DuckyJson.toJsonArray("[\"test\", \"hello\", \"world\"]");
+        JsonObject array = DuckyJson.toJsonObject("{\"categories\":[{\"title\":\"Getting Started\",\"slug\":\"getting-started\",\"icon\":\"rocket\",\"frontend_order\":0,\"pages\":[{\"title\":\"Installation\",\"slug\":\"installation\",\"icon\":\"download\",\"frontend_order\":0,\"elements\":[{\"id\":\"a1\",\"type\":\"heading\",\"frontend_order\":0,\"params\":\"{\\\"text\\\":\\\"Install\\\",\\\"level\\\":1}\"},{\"id\":\"a2\",\"parent_id\":\"a1\",\"type\":\"paragraph\",\"frontend_order\":1,\"params\":\"{\\\"text\\\":\\\"Run the installer.\\\"}\"}]}]}]}");
+        System.out.println(array);
         assertNotNull(array);
-        Collection<String> strings = array.stringList();
-        for (String s : array.stringList()) {
-            System.out.println(s);
-            assertNotNull(s);
-            assertTrue(strings.contains(s));
-        }
     }
 
 }

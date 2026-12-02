@@ -139,28 +139,27 @@ public class JsonParser {
     }
 
     private String parseAnyString() {
-        int start = -1;
-        int end = -1;
-        int current = pos;
-        char at;
-        while (true) {
-            at = s.charAt(current);
-            if (at == '}' || at == ']' || at == ',') {
-                break;
-            }
-            if (at == '"') {
-                current += 1;
-                if (start == -1) {
-                    start = current;
-                } else if (s.charAt(current - 2) != '\\' && end == -1) {
-                    end = current - 1;
-                }
+        // skip to the opening quote
+        while (pos < s.length() && s.charAt(pos) != '"') pos++;
+        if (pos >= s.length()) throw new JsonParserException("UNTERMINATED STRING");
+
+        int start = ++pos; // first char after the opening quote
+
+        while (pos < s.length()) {
+            char c = s.charAt(pos);
+            if (c == '\\') {      // escape: skip the next char too
+                pos += 2;
                 continue;
             }
-            current += 1;
+            if (c == '"') {       // real closing quote
+                String result = s.substring(start, pos);
+                pos++;            // move past the closing quote
+                while (pos < s.length() && isWhitespace(s.charAt(pos))) pos++; // like before, land on , } ]
+                return result;
+            }
+            pos++;
         }
-        pos = current;
-        return s.substring(start, end);
+        throw new JsonParserException("UNTERMINATED STRING");
     }
 
     private Object parseAnyNoString() {

@@ -51,7 +51,7 @@ public class TestStringParser {
 
     @Test
     void arrayTest() {
-        JsonObject array = DuckyJson.toJsonObject("{\"categories\":[{\"title\":\"Getting Started\",\"slug\":\"getting-started\",\"icon\":\"rocket\",\"frontend_order\":0,\"pages\":[{\"title\":\"Installation\",\"slug\":\"installation\",\"icon\":\"download\",\"frontend_order\":0,\"elements\":[{\"id\":\"a1\",\"type\":\"heading\",\"frontend_order\":0,\"params\":\"{\\\"text\\\":\\\"Install\\\",\\\"level\\\":1}\"},{\"id\":\"a2\",\"parent_id\":\"a1\",\"type\":\"paragraph\",\"frontend_order\":1,\"params\":\"{\\\"text\\\":\\\"Run the installer.\\\"}\"}]}]}]}");
+        JsonObject array = DuckyJson.toJsonObject("{\"categories\":[{\"title\":\"Getting started\",\"slug\":\"getting-started\",\"icon\":\"rocket\",\"frontend_order\":0,\"pages\":[{\"title\":\"Introduction\",\"slug\":\"introduction\",\"icon\":\"book\",\"frontend_order\":0,\"elements\":[]},{\"title\":\"Installation\",\"slug\":\"installation\",\"icon\":\"download\",\"frontend_order\":1,\"elements\":[{\"id\":\"80e1528f-7591-4e9c-912a-09d8e53215cb\",\"type\":\"heading\",\"frontend_order\":0,\"params\":\"{\"value\":\"Install\"}\",\"parent_id\":null},{\"id\":\"5491f123-c504-4ad4-b9e5-2e4a3071899d\",\"type\":\"text\",\"frontend_order\":1,\"params\":\"{\"value\":\"Run npm install.\"}\",\"parent_id\":null}]}]}]}");
         System.out.println(array);
         assertNotNull(array);
     }
